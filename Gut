@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Zombie City 17.0</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101713;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+#hud{position:fixed;top:8px;left:8px;z-index:5;pointer-events:none}
+#stats{background:linear-gradient(145deg,#14251fef,#0b1512f5);border:1px solid #65d99b70;border-radius:14px;padding:11px 13px;min-width:158px;font-size:12px;box-shadow:0 5px 22px #0009}
+#stats b{color:#8af0b2}
+#health,#xpbar,#shieldBar{height:7px;background:#39433e;border-radius:9px;margin-top:5px;overflow:hidden}
+#healthFill{height:100%;background:linear-gradient(90deg,#20b965,#80f5a5);width:100%}
+#xpFill{height:100%;background:#62baff;width:0}
+#shieldBar{height:5px;background:#263c50}
+#shieldFill{height:100%;width:0;background:#59caff}
+#radar{position:fixed;right:8px;top:75px;width:94px;height:94px;background:#101b18e8;border:2px solid #6bd6a080;border-radius:14px;z-index:5}
+#district{position:fixed;top:10px;left:50%;transform:translateX(-50%);padding:9px 15px;border-radius:20px;background:#101b18e8;border:1px solid #75dca06b;font-size:10px;white-space:nowrap;z-index:5}
+#weaponInfo{position:fixed;right:10px;bottom:102px;background:#101b18e8;border:1px solid #ffffff30;border-radius:10px;padding:10px 13px;z-index:5;font-size:10px;min-width:112px;text-align:center}
+#weaponName{color:#a5edc0;font-size:13px}
+#controls{position:fixed;inset:0;pointer-events:none;z-index:6}
+#stick{position:absolute;left:15px;bottom:17px;width:112px;height:112px;border-radius:50%;background:#ffffff13;border:2px solid #ffffff35;pointer-events:auto}
+#nub{position:absolute;width:40px;height:40px;left:32px;top:32px;border-radius:50%;background:#ffffff70;border:2px solid #ffffffa0}
+.ctrl{pointer-events:auto;position:absolute;border:1px solid #ffffff65;background:#17251fee;color:white;border-radius:13px;font-weight:bold;box-shadow:0 5px 15px #0008;font-size:10px}
+.ctrl:active{transform:scale(.93)}
+#fire{right:18px;bottom:20px;width:68px;height:68px;border:2px solid #ffaaa1;border-radius:50%;background:linear-gradient(145deg,#e24d43,#922b28);font-size:12px}
+#swap{right:101px;bottom:27px;width:57px;height:48px;background:#344f68}
+#skill{right:16px;bottom:180px;width:58px;height:51px;background:#8058d5}
+#shopButton{right:87px;bottom:180px;width:58px;height:51px;background:#d3a443}
+#mapButton{right:158px;bottom:180px;width:58px;height:51px;background:#347f91}
+#baseButton{right:158px;bottom:128px;width:58px;height:48px;background:#4e9366}
+#skills{display:none;position:absolute;right:12px;bottom:248px;pointer-events:auto;background:#101f19f5;border:1px solid #8bd8ae70;border-radius:13px;padding:10px;min-width:165px}
+#skills button{display:block;width:100%;margin:4px 0;padding:11px;background:#304e3d;color:white;border:1px solid #ffffff20;border-radius:9px;text-align:left;font-size:11px}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:#13251df5;border:1px solid #79dba080;border-radius:13px;padding:13px 19px;z-index:30;display:none;text-align:center;font-size:13px}
+#modal{display:none;position:fixed;inset:0;background:#000b;z-index:25;align-items:center;justify-content:center;padding:13px}
+#panel{width:min(440px,96vw);max-height:84vh;overflow:auto;background:linear-gradient(145deg,#20382c,#101d18);border:1px solid #83d9a680;border-radius:18px;padding:15px}
+#panel h2{margin:0 0 6px;font-size:19px;color:#a3efbb}
+#panel p{color:#b8c9bd;font-size:11px;line-height:1.4}
+.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.tabs button{flex:1;min-width:85px;padding:8px;border:1px solid #ffffff25;border-radius:8px;background:#30483b;color:#fff;font-size:11px}
+.shopItem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;margin-top:7px;background:#2c4938;border:1px solid #ffffff20;border-radius:11px;font-size:11px}
+.shopItem button,.close{border:0;border-radius:8px;padding:8px 10px;background:#48c786;color:#082015;font-weight:bold;font-size:10px}
+.shopItem button:disabled{background:#68756d;color:#ddd}
+.close{width:100%;margin-top:12px;background:#425b4c;color:white}
+#start{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at center,#254536b8,#08120ff5 75%);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px}
+#startBox{max-width:390px}
+#start h1{font-size:27px;margin:0 0 8px;color:#8cf0ad}
+#start p{color:#c3d1c8;font-size:12px;line-height:1.5}
+#play{background:#36b879;color:#06140c;border:0;padding:14px 30px;border-radius:12px;font-weight:bold;min-width:180px}
+#eventBanner{display:none;position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:8;background:#3c1520ef;border:1px solid #ff8a8a;padding:10px 15px;border-radius:12px;text-align:center;font-weight:bold;font-size:12px}
+@media(min-width:800px){
+#stick,#fire{display:none}
+#swap{right:16px;bottom:18px}
+#skill{right:16px;bottom:73px}
+#shopButton{right:80px;bottom:73px}
+#mapButton{right:144px;bottom:73px}
+#baseButton{right:208px;bottom:73px}
+#weaponInfo{right:12px;bottom:135px}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+<div id="stats">
+<b>🧟 ZOMBIE CITY 17.0</b>
+<div id="level">Nível 1 · XP 0</div>
+<div id="health"><div id="healthFill"></div></div>
+<div id="healthText">100 / 100</div>
+<div id="xpbar"><div id="xpFill"></div></div>
+<div id="shieldBar"><div id="shieldFill"></div></div>
+<div id="money">🪙 0 · 🏆 0</div>
+<div id="allies">Aliados: 0</div>
+</div>
+</div>
+<canvas id="radar" width="100" height="100"></canvas>
+<div id="district">Distrito dos Demônios</div>
+<div id="weaponInfo"><b id="weaponName">Pistola</b><div id="weaponLevel">Nível 1</div><div>Trocar arma</div></div>
+<div id="eventBanner">⚠ EVENTO ESPECIAL</div>
+<div id="controls">
+<div id="stick"><div id="nub"></div></div>
+<button class="ctrl" id="fire">ATIRAR</button>
+<button class="ctrl" id="swap">🔄<br>ARMA</button>
+<button class="ctrl" id="skill">⚡<br>SKILLS</button>
+<button class="ctrl" id="shopButton">🛒<br>LOJA</button>
+<button class="ctrl" id="mapButton">🗺️<br>DISTRITOS</button>
+<button class="ctrl" id="baseButton">🏥<br>BASE</button>
+<div id="skills">
+<button data-skill="drone">🤖 Drone comprado</button>
+<button data-skill="shield">🛡️ Reforçar escudo</button>
+<button data-skill="heal">💚 Recuperação</button>
+<button data-skill="dash">💨 Impulso</button>
+<button data-skill="pulse">⚡ Pulso elétrico</button>
+</div>
+</div>
+<div id="toast"></div>
+<div id="modal">
+<div id="panel">
+<h2 id="panelTitle">Loja</h2>
+<p id="panelDesc">Equipamentos, apoio e melhorias.</p>
+<div class="tabs">
+<button data-tab="upgrades">MELHORIAS</button>
+<button data-tab="support">APOIO</button>
+<button data-tab="trophy">TROFÉUS</button>
+</div>
+<div id="shopItems"></div>
+<button class="close" id="closePanel">FECHAR</button>
+</div>
+</div>
+<div id="start">
+<div id="startBox">
+<h1>🧟 ZOMBIE CITY 17.0</h1>
+<p>QUATRO DISTRITOS · MUNDO ABERTO</p>
+<p>Explore Demônios, Anjos, Arcanjos e Abismo. Cada distrito tem cenário, criaturas e chefão próprios, com dificuldade crescente. A cada 10 níveis acontece um evento especial.</p>
+<p>Celular: joystick para andar e ATIRAR para disparar. PC: WASD ou setas, Q troca a arma, E ativa terminais.</p>
+<button id="play">JOGAR</button>
+</div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),radar=document.getElementById('radar'),rctx=radar.getContext('2d');
+let W=innerWidth,H=innerHeight,DPR=1;
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+const WORLD=4800,TILE=120,rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const districts=[
+{name:'Distrito dos Demônios',x:0,y:0,w:2400,h:2400,danger:1,color:'#342b32',ground:'#49312d',accent:'#e06a45',boss:'Colosso Infernal',bossColor:'#db594d',desc:'Terreno vulcânico, ruínas queimadas e criaturas demoníacas.',mobs:'Infectados, corredores e demônios'},
+{name:'Distrito dos Anjos',x:2400,y:0,w:2400,h:2400,danger:2,color:'#34464a',ground:'#687b79',accent:'#e8d995',boss:'Serafim Corrompido',bossColor:'#e8cf79',desc:'Cidade de pedra clara, torres e luz dourada.',mobs:'Corredores, brutos e anjos corrompidos'},
+{name:'Distrito dos Arcanjos',x:0,y:2400,w:2400,h:2400,danger:3,color:'#34344e',ground:'#3c3c65',accent:'#a98bff',boss:'Arcanjo Caído',bossColor:'#a98bff',desc:'Zona arcana com cristais, runas e energia violeta.',mobs:'Mutantes, elites e arcanjos'},
+{name:'Distrito do Abismo',x:2400,y:2400,w:2400,h:2400,danger:4,color:'#211d30',ground:'#292036',accent:'#bd67e8',boss:'Soberano do Abismo',bossColor:'#9c62d9',desc:'Território sombrio, fissuras roxas e criaturas abissais.',mobs:'Elites, sombrios e abissais'}];
+function districtAt(x,y){return districts.find(d=>x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h)||districts[0]}
+const player={x:650,y:650,r:14,hp:100,maxHp:100,shield:0,maxShield:100,speed:190,angle:0,xp:0,level:1,money:0,trophies:0,damage:1,inv:0,magnet:115,drone:false,droneAngle:0,helicopter:false};
+let camera={x:0,y:0},keys={},stick={x:0,y:0,active:false},buildings=[],trees=[],enemies=[],bullets=[],pickups=[],terminals=[],particles=[],soldiers=[],structures=[];
+let playing=false,gameOver=false,fireHeld=false,last=0,lastShot=0,lastSpawn=0,toastTimer=0,weaponIndex=0,eventActive=false,eventLevel=0,eventBossId=0,enemyId=0,shopTab='upgrades';
+const weapons=[
+{name:'Pistola',damage:24,rate:390,range:220,color:'#ffd36d',owned:true,level:1},
+{name:'Rifle',damage:17,rate:150,range:245,color:'#72caff',owned:false,level:1},
+{name:'Escopeta',damage:14,rate:650,range:170,color:'#ffad75',owned:false,level:1},
+{name:'Energia',damage:39,rate:520,range:260,color:'#c58bff',owned:false,level:1}];
+function notify(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',1900)}
+function buildingAt(x,y,r=0){return buildings.some(b=>x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)}
+function freeSpot(min=0){for(let i=0;i<250;i++){let x=rand(35,WORLD-35),y=rand(35,WORLD-35);if(!buildingAt(x,y,20)&&dist({x,y},player)>min)return{x,y}}return{x:player.x+300,y:player.y+180}}
+function addStructure(x,y,type){structures.push({x,y,type})}
+function makeWorld(){
+buildings=[];trees=[];terminals=[];structures=[];
+for(let y=80;y<WORLD;y+=TILE*2)for(let x=80;x<WORLD;x+=TILE*2)if(Math.random()<.62){let b={x:x+rand(-22,22),y:y+rand(-22,22),w:rand(65,112),h:rand(65,110),tone:Math.floor(rand(0,4))};if(dist({x:b.x,y:b.y},player)>130)buildings.push(b)}
+for(let i=0;i<430;i++){let p=freeSpot(0);trees.push({...p,r:rand(9,18)})}
+for(const d of districts){let x=d.x+d.w*.5,y=d.y+d.h*.5;addStructure(x-35,y-35,'base');terminals.push({x:x+80,y:y+65,active:false})}
+for(let i=0;i<12;i++){let p=freeSpot(0);addStructure(p.x,p.y,['hospital','shelter','barricade','military'][i%4])}}
+function enemyStats(type,danger){let scale=1+(player.level-1)*.055;let base={infectado:[42,48,13,7,12,'#83a66c'],corredor:[30,96,10,6,17,'#d4b66a'],bruto:[140,32,20,15,38,'#a75d59'],mutante:[95,67,16,12,30,'#7fbd83'],elite:[185,68,17,13,55,'#b78aff'],sombrio:[125,105,13,15,65,'#657cbb'],demonio:[115,75,16,14,48,'#d65b4d'],anjo:[145,78,15,13,55,'#e5d38a'],arcanjo:[220,82,19,18,85,'#a78bff'],abissal:[260,92,20,22,110,'#9a61c9']}[type];return{hp:base[0]*scale,speed:base[1]+danger*3,r:base[2],damage:base[3]+danger*2,xp:base[4],color:base[5]}}
+function enemySpot(d){for(let i=0;i<100;i++){let a=rand(0,Math.PI*2),r=rand(310,520),x=clamp(player.x+Math.cos(a)*r,d.x+35,d.x+d.w-35),y=clamp(player.y+Math.sin(a)*r,d.y+35,d.y+d.h-35);if(!buildingAt(x,y,22))return{x,y}}return freeSpot(300)}
+function spawnEnemy(forceType){let d=districtAt(player.x,player.y),p=enemySpot(d),zone=d,roll=Math.random(),type=forceType;if(!type){if(zone.danger===1)type=roll<.5?'infectado':roll<.78?'corredor':'demonio';if(zone.danger===2)type=roll<.3?'corredor':roll<.62?'bruto':'anjo';if(zone.danger===3)type=roll<.3?'mutante':roll<.6?'elite':'arcanjo';if(zone.danger===4)type=roll<.25?'elite':roll<.55?'sombrio':'abissal'}let s=enemyStats(type,zone.danger);enemies.push({id:++enemyId,...p,...s,maxHp:s.hp,type,hit:0,attack:0,boss:false})}
+function nearestEnemy(radius=210){let best=null,bd=radius;for(const e of enemies){let d=dist(player,e);if(d<bd){bd=d;best=e}}return best}
+function updateUI(){document.getElementById('level').textContent=`Nível ${player.level} · XP ${player.xp}/${player.level*65}`;document.getElementById('healthFill').style.width=player.hp/player.maxHp*100+'%';document.getElementById('healthText').textContent=Math.ceil(player.hp)+' / '+player.maxHp;document.getElementById('xpFill').style.width=player.xp/(player.level*65)*100+'%';document.getElementById('shieldFill').style.width=player.shield/player.maxShield*100+'%';document.getElementById('money').textContent=`🪙 ${player.money} · 🏆 ${player.trophies}`;document.getElementById('allies').textContent='Aliados: '+soldiers.length+(player.drone?' · Drone':'')+(player.helicopter?' · Helicóptero':'');document.getElementById('weaponName').textContent=weapons[weaponIndex].name;document.getElementById('weaponLevel').textContent='Nível '+weapons[weaponIndex].level;let d=districtAt(player.x,player.y);document.getElementById('district').textContent=d.name+' · Perigo '+d.danger+'/4';document.getElementById('district').title=d.desc+' Chefão: '+d.boss}
+function triggerEvent(level){eventActive=true;eventLevel=level;let d=districtAt(player.x,player.y);document.getElementById('eventBanner').style.display='block';notify('EVENTO DO NÍVEL '+level+'! Derrote os guardiões e o chefão!');let cx=clamp(player.x+rand(-180,180),d.x+150,d.x+d.w-150),cy=clamp(player.y+rand(-180,180),d.y+150,d.y+d.h-150);for(let i=0;i<7;i++){let a=i*Math.PI*2/7,p={x:cx+Math.cos(a)*100,y:cy+Math.sin(a)*100};let s=enemyStats(d.danger===1?'demonio':d.danger===2?'anjo':d.danger===3?'arcanjo':'abissal',d.danger);enemies.push({id:++enemyId,...p,...s,hp:s.hp*1.8,maxHp:s.hp*1.8,boss:false,type:'guardiao'})}
+let bossHp=(900+level*85)*d.danger*.8;let boss={id:++enemyId,x:cx,y:cy,r:48,hp:bossHp,maxHp:bossHp,speed:24+d.danger*3,damage:24+d.danger*3,xp:250+level*12,color:d.bossColor,type:d.boss,boss:true,attack:0,hit:0};eventBossId=boss.id;enemies.push(boss)}
+function gainXP(n){player.xp+=n;let needed=player.level*65;while(player.xp>=needed){player.xp-=needed;player.level++;player.maxHp+=7;player.hp=Math.min(player.maxHp,player.hp+20);player.maxShield+=5;notify('Nível '+player.level+' alcançado!');if(player.level%10===0&&!eventActive)triggerEvent(player.level);needed=player.level*65}updateUI()}
+function switchWeapon(){let owned=weapons.map((w,i)=>w.owned?i:-1).filter(i=>i>=0);if(owned.length<2){notify('Compre outra arma na loja');return}weaponIndex=owned[(owned.indexOf(weaponIndex)+1)%owned.length];updateUI();notify('Equipado: '+weapons[weaponIndex].name)}
+function shoot(){let now=performance.now(),w=weapons[weaponIndex],target=nearestEnemy(w.range);if(!target||now-lastShot<w.rate)return;lastShot=now;let a=Math.atan2(target.y-player.y,target.x-player.x);player.angle=a;let lv=1+(w.level-1)*.16;bullets.push({x:player.x+Math.cos(a)*19,y:player.y+Math.sin(a)*19,vx:Math.cos(a)*620,vy:Math.sin(a)*620,damage:w.damage*player.damage*lv,color:w.color,life:w.range/620})}
+function spawnPickup(x,y,type){pickups.push({x,y,type,icon:{coin:'¢',med:'+',shield:'⬡',crystal:'◆'}[type]||'?'})}
+function collect(dt){for(let i=pickups.length-1;i>=0;i--){let p=pickups[i],d=dist(player,p);if(d<player.magnet){let a=Math.atan2(player.y-p.y,player.x-p.x),v=270+(player.magnet-d)*2;p.x+=Math.cos(a)*v*dt;p.y+=Math.sin(a)*v*dt}if(d<23){if(p.type==='coin')player.money+=10;if(p.type==='med')player.hp=Math.min(player.maxHp,player.hp+25);if(p.type==='shield')player.shield=Math.min(player.maxShield,player.shield+30);if(p.type==='crystal')gainXP(20);pickups.splice(i,1);updateUI()}}}
+function skill(s){if(!playing)return;if(s==='drone'){if(!player.drone){notify('O drone precisa ser comprado na loja');return}notify('Drone de apoio ativo')}if(s==='shield'){player.shield=Math.min(player.maxShield,player.shield+65);notify('Escudo reforçado')}if(s==='heal'){player.hp=Math.min(player.maxHp,player.hp+40);notify('Recuperação ativada')}if(s==='dash'){let a=player.angle,nx=player.x+Math.cos(a)*145,ny=player.y+Math.sin(a)*145;if(!buildingAt(nx,ny,player.r)){player.x=clamp(nx,20,WORLD-20);player.y=clamp(ny,20,WORLD-20)}player.inv=.5;notify('Impulso!')}if(s==='pulse'){let hits=0;for(const e of enemies)if(dist(player,e)<220){e.hp-=e.boss?90:65;e.hit=.2;hits++}notify('Pulso elétrico: '+hits+' atingidos')}updateUI()}
+const catalog={
+upgrades:[
+['Dano reforçado','Aumenta o dano geral em 12%.',100,'coin',()=>player.damage+=.12],
+['Vida máxima +25','Mais resistência.',120,'coin',()=>{player.maxHp+=25;player.hp+=25}],
+['Escudo máximo +40','Aumenta a proteção e restaura o escudo.',70,'coin',()=>{player.maxShield+=40;player.shield=player.maxShield}],
+['Ímã avançado','Atrai itens de mais longe.',90,'coin',()=>player.magnet+=60],
+['Melhorar arma atual','Aumenta o dano da arma equipada.',150,'coin',()=>weapons[weaponIndex].level++],
+['Rifle','Arma automática de disparo rápido.',80,'coin',()=>weapons[1].owned=true],
+['Escopeta','Disparo de curta distância.',130,'coin',()=>weapons[2].owned=true],
+['Arma de energia','Projétil energético poderoso.',240,'coin',()=>weapons[3].owned=true]],
+support:[
+['Drone de combate','Drone aliado que ataca inimigos próximos.',180,'coin',()=>player.drone=true],
+['Helicóptero de apoio','Sobrevoa a área e ajuda no combate.',420,'coin',()=>player.helicopter=true],
+['Recrutar soldado','Adiciona um aliado que protege você.',220,'coin',()=>{let p={x:player.x+rand(-35,35),y:player.y+rand(-35,35),angle:0,cool:0};soldiers.push(p)}],
+['Posto médico','Recupera parte da vida ao se aproximar.',180,'coin',()=>addStructure(player.x+90,player.y+50,'hospital')],
+['Barricada portátil','Adiciona uma estrutura de proteção.',160,'coin',()=>addStructure(player.x+70,player.y+70,'barricade')],
+['Equipe de patrulha','Recruta três soldados aliados.',440,'coin',()=>{for(let i=0;i<3;i++)soldiers.push({x:player.x+rand(-55,55),y:player.y+rand(-55,55),cool:0})}],
+['Brigada de defesa','Recruta quatro soldados para proteger a região.',560,'coin',()=>{for(let i=0;i<4;i++)soldiers.push({x:player.x+rand(-75,75),y:player.y+rand(-75,75),cool:0})}]],
+trophy:[
+['Armadura do campeão','Aumenta vida máxima em 60.',2,'trophy',()=>{player.maxHp+=60;player.hp=player.maxHp}],
+['Núcleo do Abismo','Melhora permanentemente o dano.',3,'trophy',()=>player.damage+=.35],
+['Drone de elite','Reforça o drone aliado.',3,'trophy',()=>{player.drone=true;player.damage+=.08}],
+['Arsenal lendário','Melhoria especial da arma atual.',2,'trophy',()=>weapons[weaponIndex].level+=3],
+['Escudo celestial','Aumenta escudo e restaura proteção.',2,'trophy',()=>{player.maxShield+=80;player.shield=player.maxShield}]]
+};
+function openShop(tab=shopTab){
+shopTab=tab;let box=document.getElementById('shopItems');box.innerHTML='';
+for(let b of document.querySelectorAll('[data-tab]'))b.style.background=b.dataset.tab===tab?'#568b69':'#30483b';
+for(const [name,desc,cost,currency,action] of catalog[tab]){
+let row=document.createElement('div'),info=document.createElement('div'),btn=document.createElement('button');
+row.className='shopItem';
+info.innerHTML='<b>'+name+'</b><br><span style="color:#b7c9bc">'+desc+'</span><br><b>'+(currency==='coin'?'🪙 ':'🏆 ')+cost+'</b>';
+btn.textContent='COMPRAR';
+let already=(name==='Drone de combate'&&player.drone)||(name==='Helicóptero de apoio'&&player.helicopter)||(name==='Rifle'&&weapons[1].owned)||(name==='Escopeta'&&weapons[2].owned)||(name==='Arma de energia'&&weapons[3].owned);
+if(already){btn.disabled=true;btn.textContent='ADQUIRIDO'}
+btn.onclick=()=>{let funds=currency==='coin'?player.money:player.trophies;if(funds<cost){notify(currency==='coin'?'Moedas insuficientes':'Troféus insuficientes');return}if(currency==='coin')player.money-=cost;else player.trophies-=cost;action();updateUI();notify(name+' adquirido!');openShop(tab)};
+row.append(info,btn);box.append(row)}
+document.getElementById('panelTitle').textContent=tab==='upgrades'?'Melhorias e armas':tab==='support'?'Apoio e estruturas':'Equipamentos de troféu';
+document.getElementById('panelDesc').textContent=`Moedas: ${player.money} · Troféus: ${player.trophies}.`;
+document.getElementById('modal').style.display='flex'}
+function openDistricts(){
+let box=document.getElementById('shopItems');box.innerHTML='';
+for(const d of districts){let row=document.createElement('div');row.className='shopItem';row.style.display='block';row.innerHTML=`<b>${d.name} · Perigo ${d.danger}/4</b><br><span style="color:#b7c9bc">${d.desc}</span><br><span style="color:#d7e8dd">Criaturas: ${d.mobs}</span><br><span style="color:#ffd77b">Chefão: ${d.boss}</span>`;box.append(row)}
+document.getElementById('panelTitle').textContent='Mapa dos quatro distritos';
+document.getElementById('panelDesc').textContent='Cada zona tem cenário, criaturas, dificuldade e chefão próprios. A dificuldade aumenta conforme você avança.';
+document.getElementById('modal').style.display='flex'}
+function movePlayer(dx,dy,dt){let len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}let nx=clamp(player.x+dx*player.speed*dt,15,WORLD-15),ny=clamp(player.y+dy*player.speed*dt,15,WORLD-15);if(!buildingAt(nx,player.y,player.r))player.x=nx;if(!buildingAt(player.x,ny,player.r))player.y=ny;if(len>.1&&!nearestEnemy(220))player.angle=Math.atan2(dy,dx)}
+function damagePlayer(n){if(player.shield>0){let a=Math.min(player.shield,n);player.shield-=a;n-=a}if(n>0)player.hp-=n}
+function update(dt){
+if(!playing||gameOver)return;
+let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+if(stick.active){dx=stick.x;dy=stick.y}
+movePlayer(dx,dy,dt);if(fireHeld)shoot();
+for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(buildingAt(b.x,b.y,3))b.life=0;for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+5){e.hp-=b.damage;e.hit=.12;b.life=0;break}}}
+bullets=bullets.filter(b=>b.life>0);
+for(const e of enemies){if(e.hp<=0)continue;let d=dist(player,e);if(d>e.r+player.r+5){let a=Math.atan2(player.y-e.y,player.x-e.x),spd=e.speed*(e.boss?.65:1),nx=e.x+Math.cos(a)*spd*dt,ny=e.y+Math.sin(a)*spd*dt;if(!buildingAt(nx,e.y,e.r))e.x=nx;if(!buildingAt(e.x,ny,e.r))e.y=ny}else if(player.inv<=0){e.attack-=dt;if(e.attack<=0){damagePlayer(e.damage);e.attack=e.boss?.65:.9}}e.hit=Math.max(0,e.hit-dt)}
+for(let i=0;i<soldiers.length;i++){let s=soldiers[i],a=Math.atan2(player.y-s.y,player.x-s.x),d=dist(player,s);if(d>65){let nx=s.x+Math.cos(a)*115*dt,ny=s.y+Math.sin(a)*115*dt;if(!buildingAt(nx,s.y,8))s.x=nx;if(!buildingAt(s.x,ny,8))s.y=ny}let target=enemies.reduce((best,e)=>e.hp>0&&dist(s,e)<180&&(!best||dist(s,e)<dist(s,best))?e:best,null);s.cool-=dt;if(target&&s.cool<=0){target.hp-=15;s.cool=.7;particles.push({x:target.x,y:target.y,life:.2,color:'#8ee5a5'})}}
+if(player.drone){player.droneAngle+=dt*2.1;let target=nearestEnemy(270);if(target&&Math.random()<dt*2.6){let a=Math.atan2(target.y-player.y,target.x-player.x);bullets.push({x:player.x+Math.cos(a)*40,y:player.y+Math.sin(a)*40,vx:Math.cos(a)*660,vy:Math.sin(a)*660,damage:18,color:'#67e6e0',life:.4})}}
+if(player.helicopter){player.droneAngle+=dt*1.1;let target=nearestEnemy(330);if(target&&Math.random()<dt*1.5){target.hp-=22;target.hit=.15;particles.push({x:target.x,y:target.y,life:.2,color:'#f2d27c'})}}
+let dead=enemies.filter(e=>e.hp<=0);
+for(const e of dead){gainXP(e.xp);player.money+=Math.ceil(e.xp/3);if(e.boss){player.trophies+=1;eventActive=false;document.getElementById('eventBanner').style.display='none';notify('🏆 CHEFÃO DERROTADO! Você ganhou 1 TROFÉU!');updateUI()}if(Math.random()<.7)spawnPickup(e.x+rand(-10,10),e.y+rand(-10,10),'coin');if(Math.random()<.13)spawnPickup(e.x,e.y,'med');if(Math.random()<.1)spawnPickup(e.x,e.y,'shield')}
+enemies=enemies.filter(e=>e.hp>0);
+collect(dt);player.inv=Math.max(0,player.inv-dt);for(const p of particles)p.life-=dt;particles=particles.filter(p=>p.life>0);
+if(!eventActive&&performance.now()-lastSpawn>1700&&enemies.length<38){spawnEnemy();lastSpawn=performance.now()}
+if(player.hp<=0){player.hp=0;gameOver=true;document.getElementById('start').style.display='flex';document.querySelector('#start h1').textContent='FIM DE JOGO';document.querySelector('#startBox p').textContent=`Você chegou ao nível ${player.level} e conquistou ${player.trophies} troféus.`;document.getElementById('play').textContent='RECOMEÇAR'}
+updateUI()}
+function drawGround(){
+ctx.fillStyle='#26382c';ctx.fillRect(0,0,WORLD,WORLD);
+for(let y=0;y<WORLD;y+=TILE)for(let x=0;x<WORLD;x+=TILE){let d=districtAt(x,y),alt=(x/TILE+y/TILE)%2===0;ctx.fillStyle=alt?d.ground:d.color;ctx.fillRect(x,y,TILE,TILE);if(d.danger===1){ctx.fillStyle='#d65c3a18';ctx.fillRect(x+18,y+18,34,5);ctx.fillStyle='#f08a4a22';ctx.beginPath();ctx.arc(x+83,y+76,13,0,Math.PI*2);ctx.fill()}else if(d.danger===2){ctx.strokeStyle='#f0e4b833';ctx.lineWidth=2;ctx.strokeRect(x+13,y+13,TILE-26,TILE-26);ctx.fillStyle='#fff2c522';ctx.fillRect(x+53,y+8,3,TILE-16)}else if(d.danger===3){ctx.strokeStyle='#b39bff35';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+20,y+95);ctx.lineTo(x+60,y+20);ctx.lineTo(x+100,y+95);ctx.stroke()}else{ctx.strokeStyle='#c36be833';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+20,y+20);ctx.lineTo(x+48,y+48);ctx.lineTo(x+35,y+88);ctx.stroke()}}
+ctx.fillStyle='#424746';for(let x=0;x<WORLD;x+=TILE*4)ctx.fillRect(x,0,54,WORLD);for(let y=0;y<WORLD;y+=TILE*4)ctx.fillRect(0,y,WORLD,54);
+for(const d of districts){ctx.strokeStyle=d.accent+'99';ctx.lineWidth=9;ctx.strokeRect(d.x+5,d.y+5,d.w-10,d.h-10)}}
+function visible(x,y,w,h){return x+w>camera.x-50&&y+h>camera.y-50&&x<camera.x+W+50&&y<camera.y+H+50}
+function drawWorld(){
+ctx.save();ctx.translate(-camera.x,-camera.y);drawGround();
+ctx.strokeStyle='#89918a';ctx.lineWidth=2;ctx.setLineDash([18,20]);
+for(let x=0;x<WORLD;x+=TILE*4){ctx.beginPath();ctx.moveTo(x+27,0);ctx.lineTo(x+27,WORLD);ctx.stroke()}
+for(let y=0;y<WORLD;y+=TILE*4){ctx.beginPath();ctx.moveTo(0,y+27);ctx.lineTo(WORLD,y+27);ctx.stroke()}
+ctx.setLineDash([]);
+for(const b of buildings){if(!visible(b.x,b.y,b.w,b.h))continue;ctx.fillStyle='#101a16';ctx.fillRect(b.x+5,b.y+8,b.w,b.h);let zone=districtAt(b.x,b.y);ctx.fillStyle=(zone.danger===1?['#785047','#654039','#8a5541','#573a38']:zone.danger===2?['#a6b5a9','#8faaa9','#c0b99b','#718f91']:zone.danger===3?['#55517d','#45466e','#68609a','#3d3e67']:['#40304f','#30263f','#563b69','#292236'])[b.tone];ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle=zone.danger===1?'#34231f':zone.danger===2?'#526a68':zone.danger===3?'#292747':'#1b1427';ctx.fillRect(b.x+7,b.y+8,b.w-14,b.h-17);ctx.fillStyle=zone.accent;ctx.globalAlpha=.55;ctx.fillRect(b.x+7,b.y+5,b.w-14,4);ctx.globalAlpha=1;ctx.fillStyle='#d7ddd4';for(let x=b.x+15;x<b.x+b.w-8;x+=25){ctx.fillRect(x,b.y+14,10,8);ctx.fillRect(x,b.y+36,10,8)}ctx.fillStyle='#18221d';ctx.fillRect(b.x+b.w*.42,b.y+b.h-19,18,19)}
+for(const t of trees){if(!visible(t.x-22,t.y-22,44,44))continue;ctx.fillStyle='#35291e';ctx.fillRect(t.x-4,t.y,8,16);let zone=districtAt(t.x,t.y);ctx.fillStyle=zone.danger===1?'#442b28':zone.danger===2?'#6d897c':zone.danger===3?'#332f59':'#211a32';ctx.beginPath();ctx.arc(t.x+2,t.y+3,t.r+3,0,7);ctx.fill();ctx.fillStyle=zone.danger===1?'#a34d39':zone.danger===2?'#b6c9a1':zone.danger===3?'#7164b5':'#6e397f';ctx.beginPath();ctx.arc(t.x,t.y-3,t.r,0,7);ctx.fill();if(zone.danger>=3){ctx.fillStyle=zone.accent;ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(t.x,t.y-3,t.r+6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}}
+for(const s of structures){if(!visible(s.x-35,s.y-35,70,70))continue;let col={base:'#4c7180',hospital:'#b9e1db',shelter:'#c3a66d',barricade:'#a67b4c',military:'#657c69'}[s.type];ctx.fillStyle='#111a18';ctx.fillRect(s.x-29,s.y-22,58,48);ctx.fillStyle=col;ctx.fillRect(s.x-31,s.y-27,62,44);ctx.fillStyle='#26342e';ctx.fillRect(s.x-8,s.y-8,16,25);ctx.fillStyle='#e9f4e9';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText({base:'BASE',hospital:'+',shelter:'ABRIGO',barricade:'DEF',military:'MIL'}[s.type],s.x,s.y-33)}
+for(const t of terminals){ctx.fillStyle='#17231d';ctx.fillRect(t.x-13,t.y-17,26,34);ctx.fillStyle=t.active?'#f2ce65':'#55d5a1';ctx.fillRect(t.x-8,t.y-12,16,12);ctx.fillStyle='#b6e3c8';ctx.fillRect(t.x-5,t.y+7,10,3)}
+for(const p of pickups){ctx.fillStyle=p.type==='med'?'#50c982':p.type==='shield'?'#56b9ec':p.type==='crystal'?'#bd86ff':'#dfca80';ctx.beginPath();ctx.arc(p.x,p.y,11,0,7);ctx.fill();ctx.fillStyle='#17211a';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(p.icon,p.x,p.y+5)}
+for(const e of enemies){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(2,e.r*.7,e.r*1.05,e.r*.48,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=e.hit>0?'#fff':e.color;ctx.beginPath();ctx.arc(0,0,e.r,0,Math.PI*2);ctx.fill();ctx.fillStyle=e.type==='anjo'||e.type==='arcanjo'?'#fff1b8':'#263127';ctx.beginPath();ctx.arc(-e.r*.32,-e.r*.2,3,0,Math.PI*2);ctx.arc(e.r*.32,-e.r*.2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle=e.boss?'#ffe08a':e.color;ctx.lineWidth=e.boss?4:2;ctx.beginPath();ctx.arc(0,0,e.r+2,0,Math.PI*2);ctx.stroke();if(e.type==='demonio'||e.type==='abissal'||e.type==='arcanjo'){ctx.fillStyle=e.color;ctx.beginPath();ctx.moveTo(-e.r*.65,-e.r*.55);ctx.lineTo(-e.r*.95,-e.r*1.25);ctx.lineTo(-e.r*.18,-e.r*.7);ctx.fill();ctx.beginPath();ctx.moveTo(e.r*.65,-e.r*.55);ctx.lineTo(e.r*.95,-e.r*1.25);ctx.lineTo(e.r*.18,-e.r*.7);ctx.fill()}if(e.boss){ctx.strokeStyle='#ffd66b';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,e.r+7,0,7);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(e.type,0,-e.r-19)}ctx.fillStyle='#172019';ctx.fillRect(-e.r,-e.r-10,e.r*2,4);ctx.fillStyle=e.boss?'#ffbf55':'#e65b55';ctx.fillRect(-e.r,-e.r-10,e.r*2*Math.max(0,e.hp/e.maxHp),4);ctx.restore()}
+for(const s of soldiers){ctx.fillStyle='#6bd49a';ctx.beginPath();ctx.arc(s.x,s.y,9,0,7);ctx.fill();ctx.fillStyle='#173020';ctx.fillRect(s.x-3,s.y-2,6,4)}
+for(const b of bullets){ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,4,0,7);ctx.fill()}
+for(const p of particles){ctx.globalAlpha=clamp(p.life/.25,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();ctx.globalAlpha=1}
+if(player.drone){let x=player.x+Math.cos(player.droneAngle)*38,y=player.y+Math.sin(player.droneAngle)*38;ctx.fillStyle='#172b32';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.strokeStyle='#65e6df';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.stroke()}
+if(player.helicopter){let x=player.x+Math.cos(player.droneAngle)*75,y=player.y+Math.sin(player.droneAngle)*75-30;ctx.fillStyle='#d5c17b';ctx.fillRect(x-14,y-5,28,10);ctx.fillRect(x-2,y-13,4,8);ctx.fillRect(x-22,y-15,44,3)}
+ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(2,14,15,6,0,0,7);ctx.fill();ctx.fillStyle='#273d55';ctx.beginPath();ctx.roundRect(-9,-10,19,21,5);ctx.fill();ctx.fillStyle='#c9d6d0';ctx.beginPath();ctx.arc(0,-8,8,0,7);ctx.fill();ctx.fillStyle='#dce8df';ctx.fillRect(5,-3,18,6);ctx.restore();if(player.shield>0){ctx.strokeStyle='#5bcfffaa';ctx.lineWidth=3;ctx.beginPath();ctx.arc(player.x,player.y,23,0,7);ctx.stroke()}
+ctx.restore()}
+function drawRadar(){rctx.clearRect(0,0,100,100);rctx.fillStyle='#17251d';rctx.fillRect(0,0,100,100);let s=100/WORLD;for(const d of districts){rctx.fillStyle=d.color;rctx.fillRect(d.x*s,d.y*s,d.w*s,d.h*s)}for(const p of pickups){rctx.fillStyle='#6ce5a0';rctx.fillRect(p.x*s-1,p.y*s-1,3,3)}for(const e of enemies){rctx.fillStyle=e.boss?'#ffd05c':'#ed635a';rctx.fillRect(e.x*s-1,e.y*s-1,e.boss?5:3,e.boss?5:3)}rctx.fillStyle='white';rctx.beginPath();rctx.arc(player.x*s,player.y*s,3,0,7);rctx.fill();rctx.strokeStyle='#a7d9bd';rctx.strokeRect(camera.x*s,camera.y*s,W*s,H*s)}
+function render(){camera.x=clamp(player.x-W/2,0,WORLD-W);camera.y=clamp(player.y-H/2,0,WORLD-H);ctx.clearRect(0,0,W,H);drawWorld();let zone=districtAt(player.x,player.y);ctx.save();let glow=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.12,W/2,H/2,Math.max(W,H)*.72);glow.addColorStop(0,'#00000000');glow.addColorStop(1,zone.danger===1?'#210c08aa':zone.danger===2?'#d6d5a01c':zone.danger===3?'#24105a55':'#10051e99');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.restore();drawRadar()}
+function loop(t){let dt=Math.min((t-last)/1000||0,.035);last=t;update(dt);render();requestAnimationFrame(loop)}
+makeWorld();for(let i=0;i<16;i++)spawnEnemy();for(let i=0;i<22;i++){let p=freeSpot(0);spawnPickup(p.x,p.y,'coin')}for(let i=0;i<5;i++){let p=freeSpot(0);spawnPickup(p.x,p.y,'med')}updateUI();requestAnimationFrame(loop);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='q')switchWeapon();if(e.key.toLowerCase()==='e'){let t=terminals.find(t=>dist(player,t)<70);if(t&&!t.active){t.active=true;player.money+=35;gainXP(25);notify('Terminal ativado: +35 moedas')}}if(e.key==='1')skill('drone');if(e.key==='2')skill('shield');if(e.key==='3')skill('heal');if(e.key==='4')skill('pulse')});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.getElementById('play').onclick=()=>{if(gameOver){location.reload();return}playing=true;document.getElementById('start').style.display='none'};
+document.getElementById('swap').onclick=switchWeapon;
+document.getElementById('skill').onclick=()=>{let s=document.getElementById('skills');s.style.display=s.style.display==='block'?'none':'block'};
+document.getElementById('shopButton').onclick=()=>openShop();
+document.getElementById('mapButton').onclick=openDistricts;
+document.getElementById('baseButton').onclick=()=>{let s=structures.filter(s=>s.type==='base'||s.type==='hospital'||s.type==='shelter').sort((a,b)=>dist(player,a)-dist(player,b))[0];if(s&&dist(player,s)<160){player.hp=Math.min(player.maxHp,player.hp+30);player.shield=Math.min(player.maxShield,player.shield+20);notify('Apoio recebido na instalação!')}else notify('Aproxime-se de uma base, hospital ou abrigo.')};
+document.getElementById('closePanel').onclick=()=>document.getElementById('modal').style.display='none';
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.style.display='none'};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openShop(b.dataset.tab));
+document.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{skill(b.dataset.skill);document.getElementById('skills').style.display='none'});
+const fire=document.getElementById('fire');
+fire.onpointerdown=e=>{fireHeld=true;fire.setPointerCapture(e.pointerId)};
+fire.onpointerup=()=>fireHeld=false;
+fire.onpointercancel=()=>fireHeld=false;
+const stickEl=document.getElementById('stick'),nub=document.getElementById('nub');
+stickEl.onpointerdown=e=>{stick.active=true;stickEl.setPointerCapture(e.pointerId);moveStick(e)};
+stickEl.onpointermove=e=>{if(stick.active)moveStick(e)};
+function moveStick(e){let r=stickEl.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),m=Math.hypot(x,y),max=38;if(m>max){x=x/m*max;y=y/m*max}stick.x=x/max;stick.y=y/max;nub.style.transform=`translate(${x}px,${y}px)`}
+function resetStick(){stick.active=false;stick.x=0;stick.y=0;nub.style.transform='translate(0,0)'}
+stickEl.onpointerup=resetStick;
+stickEl.onpointercancel=resetStick;
+})();
+</script>
+</body>
+</html>
